@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0b172a" />
-  <title>寒霜防線：極地商業帝國 HD v3</title>
+  <title>寒霜防線：極地商業帝國 HD v5（上門消費經營版）</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -22,20 +22,24 @@
       opacity: 0; transition: opacity 0.4s ease;
     }
     #ui-top {
-      position: fixed; top: env(safe-area-inset-top, 12px); left: 12px; right: 12px;
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 10px; right: 10px;
       display: flex; justify-content: space-between; align-items: flex-start;
-      pointer-events: none; z-index: 10; gap: 8px;
+      pointer-events: none; z-index: 10; gap: 6px;
     }
-    .hud-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .hud-group { display: flex; flex-wrap: wrap; gap: 5px; }
+    .hud-group.actions { flex-wrap: nowrap; flex-shrink: 0; gap: 5px; }
     .pill {
       background: rgba(11, 25, 46, 0.88);
       border: 1.5px solid rgba(170, 220, 255, 0.45);
       backdrop-filter: blur(8px);
-      color: #eef7ff; padding: 6px 12px; border-radius: 999px;
-      font-weight: 800; font-size: 13.5px;
-      display: flex; align-items: center; gap: 5px;
+      color: #eef7ff; padding: 5px 10px; border-radius: 999px;
+      font-weight: 800; font-size: 12.5px;
+      display: flex; align-items: center; gap: 4px;
       box-shadow: 0 4px 14px rgba(0,0,0,0.4);
       transition: border-color 0.3s, background 0.3s;
+      white-space: nowrap;
     }
     .pill.wood span.val { color: #f4a261; }
     .pill.cash span.val { color: #52b788; }
@@ -49,45 +53,79 @@
       pointer-events: auto; cursor: pointer;
       background: rgba(18, 42, 74, 0.92);
       border: 1.5px solid rgba(165, 220, 255, 0.5);
-      color: #e6f4ff; padding: 6px 11px; border-radius: 999px;
-      font-size: 13px; font-weight: 700;
+      color: #e6f4ff; padding: 5px 10px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700;
       box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      white-space: nowrap;
     }
     .btn-mini:active { transform: scale(0.95); }
 
     #quest-bar {
-      position: fixed; top: 54px; left: 12px;
-      background: rgba(11, 25, 46, 0.84);
+      position: fixed; top: 82px; left: 10px;
+      background: rgba(11, 25, 46, 0.86);
       border: 1px solid rgba(255, 209, 102, 0.45);
-      color: #ffe8a3; font-size: 12.5px; font-weight: 700;
-      padding: 6px 13px; border-radius: 12px;
+      color: #ffe8a3; font-size: 12px; font-weight: 700;
+      padding: 5px 11px; border-radius: 12px;
       pointer-events: none; z-index: 9;
       box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      max-width: calc(100vw - 20px);
+      line-height: 1.35;
     }
 
     #wave-banner {
-      position: fixed; top: 92px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 122px; left: 50%; transform: translateX(-50%);
       background: linear-gradient(90deg, rgba(180,30,45,0.0), rgba(180,30,45,0.94), rgba(180,30,45,0.0));
-      color: #fff; font-weight: 800; font-size: 15px; letter-spacing: 1px;
-      padding: 8px 40px; pointer-events: none; opacity: 0; transition: opacity 0.35s;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.7); z-index: 12; white-space: nowrap;
+      color: #fff; font-weight: 800; font-size: 13.5px; letter-spacing: 0.5px;
+      padding: 7px 22px; pointer-events: none; opacity: 0; transition: opacity 0.35s;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.7); z-index: 12;
+      max-width: calc(100vw - 20px); text-align: center; line-height: 1.35;
     }
 
-    /* 鐵匠鋪裝備升級彈窗 */
-    #forge-modal {
+    /* 右下角主角主動大招按鈕列（避開底部提示列與 iPhone Home 橫條） */
+    #skill-bar {
+      position: fixed; right: 14px;
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 44px);
+      display: flex; flex-direction: column; gap: 10px;
+      z-index: 15; pointer-events: auto;
+    }
+    .skill-btn {
+      position: relative; width: 64px; height: 64px;
+      border-radius: 50%; border: 2.5px solid #ffd166;
+      background: radial-gradient(circle at 30% 30%, #ff9f1c, #d62828);
+      color: #fff; font-weight: 900; font-size: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+      cursor: pointer; overflow: hidden; transition: transform 0.15s, filter 0.2s;
+    }
+    .skill-btn.meteor {
+      border-color: #72efdd;
+      background: radial-gradient(circle at 30% 30%, #ff5400, #6a040f);
+    }
+    .skill-btn:active:not(:disabled) { transform: scale(0.92); }
+    .skill-btn:disabled { filter: grayscale(0.85) brightness(0.65); cursor: not-allowed; }
+    .skill-btn .ico { font-size: 22px; line-height: 1.1; }
+    .skill-btn .lbl { font-size: 10.5px; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
+    .skill-cd {
+      position: absolute; inset: 0; background: rgba(5, 14, 28, 0.78);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px; font-weight: 900; color: #fff;
+    }
+
+    /* 鐵匠鋪與英雄酒館彈窗 */
+    .modal-overlay {
       position: fixed; inset: 0; background: rgba(5, 12, 24, 0.78);
       backdrop-filter: blur(5px);
       display: none; align-items: center; justify-content: center;
       z-index: 25; padding: 16px;
     }
-    .forge-card {
-      width: 100%; max-width: 440px;
+    .modal-card {
+      width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto;
       background: #10223b; border: 1.5px solid rgba(255, 209, 102, 0.5);
       border-radius: 18px; padding: 18px; color: #eef7ff;
       box-shadow: 0 18px 48px rgba(0,0,0,0.65);
     }
-    .forge-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .forge-head h3 { font-size: 18px; color: #ffd166; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { font-size: 18px; color: #ffd166; }
     .upg-list { display: flex; flex-direction: column; gap: 10px; }
     .upg-item {
       background: rgba(255,255,255,0.06); border: 1px solid rgba(155,215,255,0.25);
@@ -95,7 +133,7 @@
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .upg-info h4 { font-size: 14px; color: #fff; margin-bottom: 3px; }
-    .upg-info p { font-size: 12px; color: #a9d6e5; }
+    .upg-info p { font-size: 12px; color: #a9d6e5; line-height: 1.4; }
     .upg-btn {
       background: linear-gradient(135deg, #2d6a4f, #40916c);
       border: 1.5px solid #95d5b2; color: #fff; font-weight: 800; font-size: 13px;
@@ -104,11 +142,25 @@
     .upg-btn:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.6); }
 
     #hint-bar {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: rgba(10, 22, 40, 0.84);
+      position: fixed;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 50%; transform: translateX(-50%);
+      background: rgba(10, 22, 40, 0.86);
       border: 1px solid rgba(150, 210, 255, 0.32);
-      color: #d6ecff; font-size: 12px; padding: 6px 14px; border-radius: 999px;
-      pointer-events: none; white-space: nowrap; z-index: 9;
+      color: #d6ecff; font-size: 11.5px; padding: 5px 12px; border-radius: 999px;
+      pointer-events: none; z-index: 9;
+      max-width: calc(100vw - 20px);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      text-align: center;
+    }
+
+    @media (max-width: 430px) {
+      .pill { padding: 4px 8px; font-size: 11.5px; gap: 3px; }
+      .btn-mini { padding: 4px 8px; font-size: 11.5px; }
+      #quest-bar { font-size: 11.5px; padding: 4px 10px; }
+      .skill-btn { width: 56px; height: 56px; }
+      .skill-btn .ico { font-size: 20px; }
+      .skill-btn .lbl { font-size: 9.5px; }
     }
 
     #end-modal {
@@ -138,23 +190,50 @@
       <div class="pill temp" id="pill-temp">🌡️ <span class="val" id="hud-temp">-5°C</span></div>
       <div class="pill wave">🐺 第 <span class="val" id="hud-wave">1</span> 波 · <span id="hud-timer">26</span>s</div>
     </div>
-    <div class="hud-group">
+    <div class="hud-group actions">
       <button class="btn-mini" id="btn-sound">🔊</button>
       <button class="btn-mini" id="btn-reset">重置</button>
     </div>
   </div>
 
-  <div id="quest-bar">📍 目標：砍雪松 → 賣給木材交易所換鈔票 → 踩地基蓋箭塔</div>
-  <div id="wave-banner">⚠️ 暴風雪夜襲！氣溫驟降 · 雪原巨狼逼近！</div>
-  <div id="hint-bar">單指滑動無延遲移動 · 交易所賣木換鈔票 · 踩方形地基花鈔票建造</div>
+  <div id="quest-bar">📍 目標：補貨賣木收錢 → 蓋箭塔護店 → $75 解鎖北境</div>
+  <div id="wave-banner">⚠️ 暴風雪夜襲！極地旅人湧入搶購取暖物資 · 狼群逼近！</div>
 
-  <div id="forge-modal">
-    <div class="forge-card">
-      <div class="forge-head">
+  <!-- 右下角主動大招按鈕 -->
+  <div id="skill-bar">
+    <button class="skill-btn" id="btn-skill-spin" title="旋風斬 (鍵盤 Q)">
+      <span class="ico">🌪️</span>
+      <span class="lbl">旋風斬</span>
+      <div class="skill-cd" id="cd-spin" style="display:none;">8</div>
+    </button>
+    <button class="skill-btn meteor" id="btn-skill-meteor" style="display:none;" title="熔爐火雨轟炸 (鍵盤 E)">
+      <span class="ico">☄️</span>
+      <span class="lbl">火雨轟炸</span>
+      <div class="skill-cd" id="cd-meteor" style="display:none;">18</div>
+    </button>
+  </div>
+
+  <div id="hint-bar">拖曳移動砍木補貨 · 走過收銀台領鈔票 · 酒館招幫手</div>
+
+  <!-- 鐵匠鋪升級彈窗 -->
+  <div class="modal-overlay" id="forge-modal">
+    <div class="modal-card">
+      <div class="modal-head">
         <h3>⚒️ 極地軍備鐵匠鋪</h3>
         <button class="btn-mini" id="btn-close-forge">關閉</button>
       </div>
       <div class="upg-list" id="upg-list"></div>
+    </div>
+  </div>
+
+  <!-- 英雄酒館招募彈窗 -->
+  <div class="modal-overlay" id="tavern-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>🍺 極地英雄酒館（店員夥伴＆大招）</h3>
+        <button class="btn-mini" id="btn-close-tavern">關閉</button>
+      </div>
+      <div class="upg-list" id="tavern-list"></div>
     </div>
   </div>
 
@@ -175,12 +254,25 @@
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
 
+  function syncHudLayout() {
+    const topEl = document.getElementById('ui-top');
+    const questEl = document.getElementById('quest-bar');
+    const waveEl = document.getElementById('wave-banner');
+    if (topEl && questEl) {
+      const rect = topEl.getBoundingClientRect();
+      const qTop = Math.round(rect.bottom + 8);
+      questEl.style.top = qTop + 'px';
+      if (waveEl) waveEl.style.top = (qTop + questEl.offsetHeight + 8) + 'px';
+    }
+  }
+
   function resize() {
     W = window.innerWidth;
     H = window.innerHeight;
     canvas.width = W * DPR;
     canvas.height = H * DPR;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    syncHudLayout();
   }
   window.addEventListener('resize', resize);
   resize();
@@ -230,19 +322,34 @@
     return { x: (a + b) * 0.5, y: (b - a) * 0.5 };
   }
 
-  // --- 遊戲狀態（三階段場景解鎖 + 鈔票建造 + 裝備升級） ---
-  const STORAGE_KEY = 'arctic_frost_empire_hd_v3';
+  // --- 遊戲狀態（客人排隊上門消費＋暴風雪避難搶購＋店員／戰鬥夥伴＋大招） ---
+  const STORAGE_KEY = 'arctic_frost_empire_hd_v5';
   const defaultState = () => ({
     wood: 0,
     crystalWood: 0,
     cash: 25,
     maxCarry: 12,
-    axeLv: 1,       // 1: 鐵斧(1傷), 2: 雙刃戰斧(2傷), 3: 黃金破冰斧(3傷一斧倒)
-    bagLv: 1,       // 1: 12, 2: 20, 3: 32, 4: 48
-    bootLv: 1,      // 1: 215, 2: 255, 3: 295
-    turretDmgLv: 1, // 炮塔火力強化
-    dogUnlocked: false,
-    zone: 1,        // 1: 初級營地, 2: 北境冰川礦區, 3: 極地要塞防線
+    axeLv: 1,
+    bagLv: 1,
+    bootLv: 1,
+    turretDmgLv: 1,
+    // 商店貨架與收銀庫存
+    shelfWood: 4,
+    shelfWoodMax: 16,
+    shelfCrystal: 0,
+    shelfCrystalMax: 12,
+    shelfCocoa: 0,
+    shelfCocoaMax: 10,
+    counterCash: 0,
+    // 夥伴＆大招解鎖
+    dogUnlocked: false,       // 🐕 雪橇犬（自動收銀＋拾取戰場鈔票）
+    porterUnlocked: false,    // 🧑‍🍳 極地小幫手（自動砍樹並補貨上架）
+    rangerUnlocked: false,    // 🏹 神射手艾琳（隨行冰霜連射）
+    pyroUnlocked: false,      // 🔥 火焰兵巴克（前排火牆＋營地保溫）
+    meteorUnlocked: false,    // ☄️ 主角第二大招：熔爐火雨
+    spinLv: 1,
+    // 進度與波次
+    zone: 1,
     victoryShown: false,
     wave: 1,
     waveTimer: 26,
@@ -251,24 +358,22 @@
     furnaceHp: 320,
     furnaceMaxHp: 320,
     pads: [
-      // === 第 1 區：初級營地（固定建築：交易所 + 兩座箭塔 + 圍牆 + 北境吊橋解鎖點） ===
       { id: 'market',  zone: 1, type: 'market', wx: 155,  wy: -40,  cost: 0,   paid: 0,   built: true,  lv: 1, recoil: 0 },
-      { id: 'arrow1',  zone: 1, type: 'arrow',  wx: -140, wy: -105, cost: 20,  paid: 0,   built: false, lv: 1, cd: 0, recoil: 0 },
-      { id: 'arrow2',  zone: 1, type: 'arrow',  wx: 135,  wy: 105,  cost: 30,  paid: 0,   built: false, lv: 1, cd: 0, recoil: 0 },
-      { id: 'wallN',   zone: 1, type: 'wall',   orient: 'h', wx: 0, wy: -135, cost: 15, paid: 0, built: false, lv: 1, hp: 200, maxHp: 200, recoil: 0 },
-      { id: 'wallW',   zone: 1, type: 'wall',   orient: 'v', wx: -195, wy: 0, cost: 15, paid: 0, built: false, lv: 1, hp: 200, maxHp: 200, recoil: 0 },
-      { id: 'unlock2', zone: 1, type: 'gate',   targetZone: 2, wx: -60, wy: -230, cost: 65, paid: 0, built: false, lv: 1, recoil: 0 },
+      { id: 'arrow1',  zone: 1, type: 'arrow',  wx: -140, wy: -105, cost: 25,  paid: 0,   built: false, lv: 1, cd: 0, recoil: 0 },
+      { id: 'arrow2',  zone: 1, type: 'arrow',  wx: 135,  wy: 105,  cost: 35,  paid: 0,   built: false, lv: 1, cd: 0, recoil: 0 },
+      { id: 'wallN',   zone: 1, type: 'wall',   orient: 'h', wx: 0, wy: -135, cost: 20, paid: 0, built: false, lv: 1, hp: 200, maxHp: 200, recoil: 0 },
+      { id: 'wallW',   zone: 1, type: 'wall',   orient: 'v', wx: -195, wy: 0, cost: 20, paid: 0, built: false, lv: 1, hp: 200, maxHp: 200, recoil: 0 },
+      { id: 'unlock2', zone: 1, type: 'gate',   targetZone: 2, wx: -60, wy: -230, cost: 75, paid: 0, built: false, lv: 1, recoil: 0 },
 
-      // === 第 2 區：北境冰川礦區（解鎖後出現：軍備鐵匠鋪 + 雪橇犬舍 + 重型迫擊炮 + 冰晶高價木區 + 要塞大門） ===
-      { id: 'forge',   zone: 2, type: 'forge',  wx: -220, wy: -250, cost: 50,  paid: 0,   built: false, lv: 1, recoil: 0 },
-      { id: 'kennel',  zone: 2, type: 'kennel', wx: 95,   wy: -245, cost: 60,  paid: 0,   built: false, lv: 1, recoil: 0 },
-      { id: 'cannon1', zone: 2, type: 'cannon', wx: -165, wy: -340, cost: 85,  paid: 0,   built: false, lv: 1, cd: 0, recoil: 0 },
-      { id: 'wallN2',  zone: 2, type: 'wall',   orient: 'h', wx: -40, wy: -375, cost: 40, paid: 0, built: false, lv: 1, hp: 320, maxHp: 320, recoil: 0 },
-      { id: 'unlock3', zone: 2, type: 'gate',   targetZone: 3, wx: -40, wy: -455, cost: 140, paid: 0, built: false, lv: 1, recoil: 0 },
+      { id: 'cocoa',   zone: 2, type: 'cocoa',  wx: 195,  wy: -185, cost: 65,  paid: 0,   built: false, lv: 1, brewCd: 0, recoil: 0 },
+      { id: 'forge',   zone: 2, type: 'forge',  wx: -220, wy: -250, cost: 60,  paid: 0,   built: false, lv: 1, recoil: 0 },
+      { id: 'tavern',  zone: 2, type: 'tavern', wx: 95,   wy: -265, cost: 65,  paid: 0,   built: false, lv: 1, recoil: 0 },
+      { id: 'cannon1', zone: 2, type: 'cannon', wx: -165, wy: -340, cost: 95,  paid: 0,   built: false, lv: 1, cd: 0, recoil: 0 },
+      { id: 'wallN2',  zone: 2, type: 'wall',   orient: 'h', wx: -40, wy: -375, cost: 45, paid: 0, built: false, lv: 1, hp: 320, maxHp: 320, recoil: 0 },
+      { id: 'unlock3', zone: 2, type: 'gate',   targetZone: 3, wx: -40, wy: -455, cost: 150, paid: 0, built: false, lv: 1, recoil: 0 },
 
-      // === 第 3 區：極地要塞防線（雙重重炮陣地 + 寒霜防線） ===
-      { id: 'cannon2', zone: 3, type: 'cannon', wx: 110,  wy: -495, cost: 120, paid: 0,   built: false, lv: 1, cd: 0, recoil: 0 },
-      { id: 'arrow3',  zone: 3, type: 'arrow',  wx: -195, wy: -510, cost: 100, paid: 0,   built: false, lv: 1, cd: 0, recoil: 0 }
+      { id: 'cannon2', zone: 3, type: 'cannon', wx: 110,  wy: -495, cost: 130, paid: 0,   built: false, lv: 1, cd: 0, recoil: 0 },
+      { id: 'arrow3',  zone: 3, type: 'arrow',  wx: -195, wy: -510, cost: 110, paid: 0,   built: false, lv: 1, cd: 0, recoil: 0 }
     ]
   });
 
@@ -285,43 +390,88 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   }
 
+  // --- 客人佇列系統 ---
+  const customers = [];
+  let customerSpawnTimer = 2.0;
+
+  const customerStyles = [
+    { name: '極地探險家', coat: '#e07a5f', hat: '#3d405b', scarf: '#f2cc8f' },
+    { name: '冰原旅人',   coat: '#3a86ff', hat: '#1d3557', scarf: '#ffbe0b' },
+    { name: '雪橇車夫',   coat: '#8338ec', hat: '#2b2d42', scarf: '#ff006e' },
+    { name: '極地獵人',   coat: '#2a9d8f', hat: '#264653', scarf: '#e9c46a' }
+  ];
+
+  function spawnCustomer() {
+    if (customers.length >= 4) return;
+    const isBlizz = state.blizzardTimer > 0;
+    const cocoaBuilt = state.pads.some(p => p.id === 'cocoa' && p.built);
+    const pool = ['wood'];
+    if (state.zone >= 2) pool.push('crystal');
+    if (cocoaBuilt) pool.push('cocoa');
+    if (isBlizz) pool.push('warm'); // 暴風雪時旅人會衝進熔爐旁烤火取暖付小費
+
+    const want = pool[Math.floor(Math.random() * pool.length)];
+    const qty = want === 'wood' ? (2 + Math.floor(Math.random() * 2)) : (want === 'warm' ? 1 : (1 + Math.floor(Math.random() * 2)));
+    const style = customerStyles[Math.floor(Math.random() * customerStyles.length)];
+    const startSide = Math.random() < 0.5 ? 1 : -1;
+    customers.push({
+      wx: 390,
+      wy: 130 + startSide * 90 + (Math.random() - 0.5) * 40,
+      want,
+      qty,
+      got: 0,
+      state: 'entering', // entering | queue | warming | leaving
+      warmTimer: 3.5,
+      patience: 32,
+      walk: Math.random() * 6,
+      facing: -1,
+      style,
+      scared: false
+    });
+  }
+
   document.getElementById('btn-reset').onclick = () => {
     localStorage.removeItem(STORAGE_KEY);
     state = defaultState();
     player.wx = 0; player.wy = 85; player.vx = 0; player.vy = 0;
-    enemies.length = 0; bullets.length = 0; drops.length = 0; flyItems.length = 0;
+    enemies.length = 0; bullets.length = 0; drops.length = 0; flyItems.length = 0; meteors.length = 0; customers.length = 0;
     document.getElementById('end-modal').style.display = 'none';
     document.getElementById('forge-modal').style.display = 'none';
+    document.getElementById('tavern-modal').style.display = 'none';
+    syncSkillUI();
   };
   document.getElementById('restart-btn').onclick = () => document.getElementById('btn-reset').click();
   document.getElementById('btn-continue').onclick = () => {
     document.getElementById('end-modal').style.display = 'none';
   };
 
-  // --- 主角（絲滑速度慣性 + 背上原木與綠鈔票雙層堆疊） ---
+  // --- 主角與大招狀態 ---
   const player = {
     wx: 0, wy: 85,
     vx: 0, vy: 0,
     facing: 1,
     swingTimer: 0,
     walkCycle: 0,
-    sellTimer: 0,
+    stockTimer: 0,
     payTimer: 0,
     stokeTimer: 0,
-    forgeCooldown: 0
+    modalCooldown: 0,
+    spinCd: 0,
+    spinAnim: 0,
+    meteorCd: 0
   };
 
-  // --- 雪橇犬夥伴（戴紅圍巾的白色雪橇犬，絕不與主角混淆） ---
-  const dog = { wx: 45, wy: -210, carryWood: 0, walk: 0, facing: 1 };
+  // --- 四大強力夥伴實體 ---
+  const dog = { wx: 45, wy: 40, walk: 0, facing: 1 };
+  const porter = { wx: -120, wy: 140, walk: 0, facing: 1, carry: 0, task: 'chop', swing: 0 };
+  const pyro = { wx: -35, wy: -325, walk: 0, facing: 1, cd: 0, flameAnim: 0 };
+  const ranger = { wx: 38, wy: 95, walk: 0, facing: 1, cd: 0 };
 
-  // --- 樹木資源（第1區普通雪松 $5/根；第2、3區藍晶寒冰松 $12/根） ---
+  // --- 樹木資源 ---
   const treeDefs = [
-    // Zone 1 普通雪松
     [-290, -165, 1, 'normal'], [-340, -45, 1, 'normal'], [-315, 95, 1, 'normal'], [-265, 210, 1, 'normal'],
     [285, 85, 1, 'normal'], [265, 200, 1, 'normal'], [-175, 255, 1, 'normal'], [185, 245, 1, 'normal'],
-    // Zone 2 藍晶寒冰松（高價值！）
     [-335, -310, 2, 'crystal'], [-295, -405, 2, 'crystal'], [235, -295, 2, 'crystal'], [265, -395, 2, 'crystal'],
-    // Zone 3 黃金古松（超高價值！）
     [-280, -565, 3, 'crystal'], [235, -560, 3, 'crystal'], [-40, -615, 3, 'crystal']
   ];
   const trees = treeDefs.map(([wx, wy, zone, kind], i) => ({
@@ -340,7 +490,7 @@
     a: 0.08 + Math.random() * 0.1
   }));
 
-  const enemies = [], bullets = [], drops = [], particles = [], floatTexts = [], flyItems = [];
+  const enemies = [], bullets = [], drops = [], particles = [], floatTexts = [], flyItems = [], meteors = [];
   const embers = Array.from({ length: 20 }, () => ({
     x: (Math.random() - 0.5) * 34, y: -40 - Math.random() * 50,
     vy: 18 + Math.random() * 28, life: Math.random()
@@ -370,6 +520,74 @@
       });
     }
   }
+
+  // --- 主角主動大招施放 ---
+  function castWhirlwind() {
+    if (player.spinCd > 0) return;
+    player.spinCd = 8;
+    player.spinAnim = 0.55;
+    screenShake = 6;
+    playTone(220, 'sawtooth', 0.28, 0.14, 340);
+
+    const radius = 145 + (state.spinLv - 1) * 20;
+    const dmg = 55 + (state.spinLv - 1) * 35 + state.axeLv * 15;
+    spawnParticles(player.wx, player.wy, '#ffd166', 24, 140);
+    spawnParticles(player.wx, player.wy, '#72efdd', 16, 120);
+
+    enemies.forEach(en => {
+      if (Math.hypot(en.wx - player.wx, en.wy - player.wy) <= radius) {
+        en.hp -= dmg;
+        en.hitFlash = 0.2;
+        const dist = Math.hypot(en.wx - player.wx, en.wy - player.wy) || 1;
+        en.wx += ((en.wx - player.wx) / dist) * 32;
+        en.wy += ((en.wy - player.wy) / dist) * 32;
+        addFloatText(en.wx, en.wy - 22, `🌪️-${dmg}`, '#ffd166');
+      }
+    });
+
+    trees.forEach(t => {
+      if (t.zone <= state.zone && t.hp > 0 && Math.hypot(t.wx - player.wx, t.wy - player.wy) <= radius) {
+        t.hp -= state.axeLv;
+        t.shake = 1;
+        const space = state.maxCarry - (state.wood + state.crystalWood);
+        if (space > 0) {
+          if (t.kind === 'crystal') state.crystalWood += 1;
+          else state.wood += 1;
+          spawnFlyItem(t.wx, t.wy, player.wx, player.wy, t.kind === 'crystal' ? 'crystal' : 'wood');
+        }
+        if (t.hp <= 0) t.respawn = 8.5;
+      }
+    });
+  }
+
+  function castMeteorRain() {
+    if (!state.meteorUnlocked || player.meteorCd > 0) return;
+    player.meteorCd = 18;
+    screenShake = 8;
+    state.temp = Math.min(10, state.temp + 12);
+    playTone(130, 'sawtooth', 0.45, 0.16, -50);
+    addFloatText(player.wx, player.wy - 45, '☄️ 熔爐火雨轟炸！+12°C', '#ff9f1c');
+
+    for (let i = 0; i < 8; i++) {
+      const targetEn = enemies[i % Math.max(1, enemies.length)];
+      const tx = targetEn ? targetEn.wx + (Math.random() - 0.5) * 45 : player.wx + (Math.random() - 0.5) * 220;
+      const ty = targetEn ? targetEn.wy + (Math.random() - 0.5) * 45 : player.wy + (Math.random() - 0.5) * 220;
+      meteors.push({
+        tx, ty,
+        z: 360 + i * 55,
+        speed: 620,
+        dmg: 120 + state.turretDmgLv * 30
+      });
+    }
+  }
+
+  document.getElementById('btn-skill-spin').onclick = e => { e.stopPropagation(); castWhirlwind(); };
+  document.getElementById('btn-skill-meteor').onclick = e => { e.stopPropagation(); castMeteorRain(); };
+
+  function syncSkillUI() {
+    document.getElementById('btn-skill-meteor').style.display = state.meteorUnlocked ? 'flex' : 'none';
+  }
+  syncSkillUI();
 
   // --- 鐵匠鋪升級介面 ---
   function openForgeModal() {
@@ -431,13 +649,88 @@
   }
   document.getElementById('btn-close-forge').onclick = () => {
     document.getElementById('forge-modal').style.display = 'none';
-    player.forgeCooldown = 2.5;
+    player.modalCooldown = 2.5;
   };
 
-  // --- 動態浮動搖桿（零死區、動態原點跟隨，滑起來極度跟手） ---
+  // --- 英雄酒館招募介面（店員幫手＋戰鬥夥伴＋主角大招） ---
+  function openTavernModal() {
+    const list = document.getElementById('tavern-list');
+    const items = [
+      {
+        title: state.dogUnlocked ? '🐕 收銀雪橇犬（已備勤）' : '🐕 招募：收銀雪橇犬',
+        desc: '自動衝去收銀台領走客人買單的整疊鈔票，並磁吸戰場掉落鈔票。',
+        cost: 50,
+        done: state.dogUnlocked,
+        buy: () => { state.dogUnlocked = true; dog.wx = player.wx; dog.wy = player.wy + 20; }
+      },
+      {
+        title: state.porterUnlocked ? '🧑‍🍳 補貨店員：小傑（已上工）' : '🧑‍🍳 招募：伐木補貨店員',
+        desc: '自動去外面砍伐雪松，並把原木搬運上架到貨架供應排隊客人！',
+        cost: 85,
+        done: state.porterUnlocked,
+        buy: () => { state.porterUnlocked = true; porter.wx = -120; porter.wy = 120; }
+      },
+      {
+        title: state.rangerUnlocked ? '🏹 隨行神射手：艾琳' : '🏹 招募：極地神射手',
+        desc: '緊隨主角身旁移動，高速連射冰霜穿甲箭並減緩野狼速度。',
+        cost: 105,
+        done: state.rangerUnlocked,
+        buy: () => { state.rangerUnlocked = true; ranger.wx = player.wx + 35; ranger.wy = player.wy; }
+      },
+      {
+        title: state.pyroUnlocked ? '🔥 重裝火焰兵：巴克' : '🔥 招募：火焰噴射兵',
+        desc: '駐守北境防線噴射扇形烈焰灼燒狼群，同時降低營地降溫速度。',
+        cost: 135,
+        done: state.pyroUnlocked,
+        buy: () => { state.pyroUnlocked = true; pyro.wx = -35; pyro.wy = -325; }
+      },
+      {
+        title: state.meteorUnlocked ? '☄️ 大招：熔爐火雨（已習得）' : '☄️ 習得大招：熔爐火雨',
+        desc: '解鎖右下角「☄️ 火雨轟炸」技能鍵，召喚 8 顆烈焰隕石轟炸全場並升溫 +12°C！',
+        cost: 150,
+        done: state.meteorUnlocked,
+        buy: () => { state.meteorUnlocked = true; syncSkillUI(); }
+      }
+    ];
+    list.innerHTML = '';
+    items.forEach(it => {
+      const row = document.createElement('div');
+      row.className = 'upg-item';
+      row.innerHTML = `
+        <div class="upg-info">
+          <h4>${it.title}</h4>
+          <p>${it.desc}</p>
+        </div>
+        <button class="upg-btn" ${it.done || state.cash < it.cost ? 'disabled' : ''}>
+          ${it.done ? '已解鎖' : `💵 $${it.cost}`}
+        </button>
+      `;
+      row.querySelector('button').onclick = () => {
+        if (it.done || state.cash < it.cost) return;
+        state.cash -= it.cost;
+        it.buy();
+        playTone(680, 'triangle', 0.18, 0.14, 240);
+        saveGame();
+        openTavernModal();
+      };
+      list.appendChild(row);
+    });
+    document.getElementById('tavern-modal').style.display = 'flex';
+  }
+  document.getElementById('btn-close-tavern').onclick = () => {
+    document.getElementById('tavern-modal').style.display = 'none';
+    player.modalCooldown = 2.5;
+  };
+
+  // --- 動態浮動搖桿 & 快捷鍵 ---
   const joy = { active: false, id: null, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0 };
   const keys = {};
-  window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    keys[k] = true;
+    if (k === 'q' || k === ' ') castWhirlwind();
+    if (k === 'e') castMeteorRain();
+  });
   window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
   canvas.addEventListener('pointerdown', e => {
@@ -452,7 +745,6 @@
     let vx = joy.cx - joy.sx, vy = joy.cy - joy.sy;
     const dist = Math.hypot(vx, vy);
     const maxR = 42;
-    // 動態原點跟隨：手指拉超過半徑時，搖桿底座跟著滑動，轉向零延遲！
     if (dist > maxR) {
       const pull = dist - maxR;
       joy.sx += (vx / dist) * pull;
@@ -485,9 +777,14 @@
     state.blizzardTimer = 15;
     const isBossWave = state.zone >= 3 && waveNum >= 4;
     showWaveBanner(isBossWave
-      ? `👑 最終決戰！極地巨狼王率領狼群總攻！`
-      : `❄️ 第 ${waveNum} 波暴風雪來襲！雪原狼群逼近！`);
+      ? '👑 最終決戰！極地巨狼王總攻 · 避難客湧入搶購！'
+      : `❄️ 第 ${waveNum} 波暴風雪！極地旅人湧入搶購取暖物資！`);
     playTone(135, 'sawtooth', 0.38, 0.12, -55);
+
+    // 暴風雪來襲時立刻湧入 2 位避難搶購客人（消費雙倍小費）
+    spawnCustomer();
+    spawnCustomer();
+
     const count = 4 + waveNum * 2;
     for (let i = 0; i < count; i++) {
       const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
@@ -502,7 +799,7 @@
         maxHp: isBoss ? 480 : (isAlpha ? 95 + waveNum * 25 : 34 + waveNum * 9),
         speed: isBoss ? 34 : (isAlpha ? 40 : 58 + Math.min(18, waveNum * 2)),
         dmg: isBoss ? 26 : (isAlpha ? 16 : 8),
-        atkCd: 0, hitFlash: 0, walk: Math.random() * 6
+        atkCd: 0, hitFlash: 0, slowTimer: 0, walk: Math.random() * 6
       });
     }
   }
@@ -515,16 +812,34 @@
     saveAccum += dt;
     if (saveAccum >= 5) { saveAccum = 0; saveGame(); }
     if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 28);
-    if (player.forgeCooldown > 0) player.forgeCooldown -= dt;
+    if (player.modalCooldown > 0) player.modalCooldown -= dt;
+    if (player.spinCd > 0) player.spinCd = Math.max(0, player.spinCd - dt);
+    if (player.spinAnim > 0) player.spinAnim = Math.max(0, player.spinAnim - dt);
+    if (player.meteorCd > 0) player.meteorCd = Math.max(0, player.meteorCd - dt);
+
+    const spinBtn = document.getElementById('btn-skill-spin');
+    const spinCdEl = document.getElementById('cd-spin');
+    spinBtn.disabled = player.spinCd > 0;
+    spinCdEl.style.display = player.spinCd > 0 ? 'flex' : 'none';
+    if (player.spinCd > 0) spinCdEl.textContent = Math.ceil(player.spinCd);
+
+    if (state.meteorUnlocked) {
+      const metBtn = document.getElementById('btn-skill-meteor');
+      const metCdEl = document.getElementById('cd-meteor');
+      metBtn.disabled = player.meteorCd > 0;
+      metCdEl.style.display = player.meteorCd > 0 ? 'flex' : 'none';
+      if (player.meteorCd > 0) metCdEl.textContent = Math.ceil(player.meteorCd);
+    }
+
     if (bannerTimer > 0) {
       bannerTimer -= dt;
       if (bannerTimer <= 0) document.getElementById('wave-banner').style.opacity = '0';
     }
 
-    // 暴風雪降溫
     const isBlizzard = state.blizzardTimer > 0;
     if (isBlizzard) state.blizzardTimer = Math.max(0, state.blizzardTimer - dt);
-    const coolRate = isBlizzard ? 1.85 : 0.55;
+    const pyroWarmth = state.pyroUnlocked ? 0.55 : 1.0;
+    const coolRate = (isBlizzard ? 1.85 : 0.55) * pyroWarmth;
     state.temp = Math.max(-50, state.temp - coolRate * dt);
 
     const frostEl = document.getElementById('frost-overlay');
@@ -542,7 +857,7 @@
       if (freezeDmgAccum >= 1.2) {
         freezeDmgAccum = 0;
         state.furnaceHp = Math.max(0, state.furnaceHp - 8);
-        addFloatText(0, -45, `🥶 極寒失溫 -8`, '#90e0ef');
+        addFloatText(0, -45, '🥶 極寒失溫 -8', '#90e0ef');
         if (state.furnaceHp <= 0) {
           document.getElementById('end-title').textContent = '❄️ 營地熔爐已熄滅';
           document.getElementById('end-stats').textContent = `極地暴風雪凍熄了熔爐！你共堅守了 ${Math.max(1, state.wave - 1)} 波夜襲。`;
@@ -552,7 +867,6 @@
       }
     }
 
-    // 雪花與火星
     const windMult = isBlizzard ? 3.0 : 1.0;
     snowflakes.forEach(s => {
       s.x += s.vx * windMult * dt; s.y += s.vy * (isBlizzard ? 1.7 : 1.0) * dt;
@@ -569,7 +883,25 @@
       if (flyItems[i].t >= 1) flyItems.splice(i, 1);
     }
 
-    // 波次倒數
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const m = meteors[i];
+      m.z -= m.speed * dt;
+      if (m.z <= 0) {
+        screenShake = 6;
+        playTone(110, 'sawtooth', 0.22, 0.14, -60);
+        spawnParticles(m.tx, m.ty, '#ff5400', 18, 110);
+        spawnParticles(m.tx, m.ty, '#ffd166', 12, 85);
+        enemies.forEach(en => {
+          if (Math.hypot(en.wx - m.tx, en.wy - m.ty) <= 85) {
+            en.hp -= m.dmg;
+            en.hitFlash = 0.2;
+            addFloatText(en.wx, en.wy - 22, `☄️-${m.dmg}`, '#ff9f1c');
+          }
+        });
+        meteors.splice(i, 1);
+      }
+    }
+
     state.waveTimer -= dt;
     if (state.waveTimer <= 0) {
       spawnWave(state.wave);
@@ -577,7 +909,26 @@
       state.waveTimer = 28;
     }
 
-    // 主角絲滑移動（無卡頓慣性插值 + 依解鎖區域動態開放地圖邊界）
+    // 客人定時上門（暴風雪時生成加快）
+    customerSpawnTimer -= dt;
+    if (customerSpawnTimer <= 0) {
+      spawnCustomer();
+      customerSpawnTimer = isBlizzard ? 3.8 : 5.6;
+    }
+
+    // 熱可可攤自動煮熱飲上架
+    const cocoaPad = state.pads.find(p => p.id === 'cocoa');
+    if (cocoaPad && cocoaPad.built && state.shelfCocoa < state.shelfCocoaMax) {
+      cocoaPad.brewCd += dt;
+      if (cocoaPad.brewCd >= 2.6) {
+        cocoaPad.brewCd = 0;
+        state.shelfCocoa += 1;
+        cocoaPad.recoil = 0.45;
+        spawnFlyItem(cocoaPad.wx, cocoaPad.wy, 155, -40, 'cocoa');
+        addFloatText(cocoaPad.wx, cocoaPad.wy - 26, '+1 ☕熱可可上架', '#f4a261');
+      }
+    }
+
     const baseSpeed = 215 + (state.bootLv - 1) * 40;
     const chillFactor = state.temp <= -35 ? 0.78 : 1.0;
     const maxSpeed = baseSpeed * chillFactor;
@@ -591,7 +942,7 @@
 
     const targetVx = ix * maxSpeed;
     const targetVy = iy * maxSpeed;
-    const accel = 1 - Math.exp(-18 * dt); // 絲滑響應曲線
+    const accel = 1 - Math.exp(-18 * dt);
     player.vx += (targetVx - player.vx) * accel;
     player.vy += (targetVy - player.vy) * accel;
 
@@ -613,7 +964,7 @@
 
     const totalWood = state.wood + state.crystalWood;
 
-    // 1. 砍樹（產出原木，若是北境藍晶松則產出高價冰晶原木）
+    // 1. 砍樹
     let nearestTree = null, minTreeDist = 64;
     trees.forEach(t => {
       if (t.zone > state.zone) return;
@@ -647,32 +998,40 @@
       player.swingTimer = Math.max(0, player.swingTimer - dt * 2.5);
     }
 
-    // 2. 走進【極地木材交易所】光圈 → 把背上的木柴賣掉，換成一疊綠色鈔票疊在身上！
-    player.sellTimer += dt;
+    // 2. 極地商店貨架補貨＆一鍵領取收銀台鈔票
+    player.stockTimer += dt;
     const market = state.pads.find(p => p.id === 'market');
-    if (market && Math.hypot(player.wx - market.wx, player.wy - market.wy) < 62 && player.sellTimer >= 0.09) {
-      if (state.crystalWood > 0) {
-        state.crystalWood -= 1;
-        state.cash += 12;
-        player.sellTimer = 0;
-        market.recoil = 0.5;
-        spawnFlyItem(player.wx, player.wy, market.wx, market.wy, 'crystal');
-        spawnFlyItem(market.wx, market.wy, player.wx, player.wy, 'cash');
-        playTone(680, 'sine', 0.07, 0.09, 240);
-        addFloatText(player.wx, player.wy - 30, '+$12 💵', '#52b788');
-      } else if (state.wood > 0) {
-        state.wood -= 1;
-        state.cash += 5;
-        player.sellTimer = 0;
-        market.recoil = 0.4;
-        spawnFlyItem(player.wx, player.wy, market.wx, market.wy, 'wood');
-        spawnFlyItem(market.wx, market.wy, player.wx, player.wy, 'cash');
-        playTone(620, 'sine', 0.07, 0.09, 200);
-        addFloatText(player.wx, player.wy - 30, '+$5 💵', '#52b788');
+    if (market && Math.hypot(player.wx - market.wx, player.wy - market.wy) < 68) {
+      // 領走客人付在收銀台的整疊鈔票
+      if (state.counterCash > 0) {
+        const took = state.counterCash;
+        state.cash += took;
+        state.counterCash = 0;
+        spawnFlyItem(market.wx + 12, market.wy + 18, player.wx, player.wy, 'cash');
+        playTone(760, 'sine', 0.12, 0.12, 260);
+        addFloatText(player.wx, player.wy - 34, `+$${took} 💵 收銀入袋！`, '#52b788');
+      }
+      // 把身上的木頭疊上貨架供客人搶購
+      if (player.stockTimer >= 0.08) {
+        if (state.crystalWood > 0 && state.shelfCrystal < state.shelfCrystalMax) {
+          state.crystalWood -= 1;
+          state.shelfCrystal += 1;
+          player.stockTimer = 0;
+          market.recoil = 0.45;
+          spawnFlyItem(player.wx, player.wy, market.wx, market.wy, 'crystal');
+          playTone(540, 'triangle', 0.06, 0.08, 120);
+        } else if (state.wood > 0 && state.shelfWood < state.shelfWoodMax) {
+          state.wood -= 1;
+          state.shelfWood += 1;
+          player.stockTimer = 0;
+          market.recoil = 0.4;
+          spawnFlyItem(player.wx, player.wy, market.wx, market.wy, 'wood');
+          playTone(490, 'triangle', 0.06, 0.08, 100);
+        }
       }
     }
 
-    // 3. 靠近中央大熔爐 → 若低溫且身上有普通木柴，自動投柴升溫
+    // 3. 中央熔爐加柴升溫
     player.stokeTimer += dt;
     if (Math.hypot(player.wx, player.wy) < 95 && state.wood > 0 && state.temp < 6 && player.stokeTimer >= 0.25) {
       player.stokeTimer = 0;
@@ -685,7 +1044,7 @@
       addFloatText(0, -40, '🔥 +9°C 升溫！', '#ffbe0b');
     }
 
-    // 4. 踩上方形建造地基 → 背上的綠色鈔票一張張飛入地基，蓋出建築或解鎖新區域！
+    // 4. 建造地基與建築互動
     player.payTimer += dt;
     state.pads.forEach(pad => {
       if (pad.zone > state.zone || pad.id === 'market') return;
@@ -711,25 +1070,29 @@
               if (pad.type === 'gate') {
                 state.zone = pad.targetZone;
                 showWaveBanner(pad.targetZone === 2
-                  ? '🗺️ 已解鎖【第 2 區：北境冰川礦區】！出現高價冰晶松與鐵匠鋪！'
-                  : '🏰 已解鎖【第 3 區：極地要塞防線】！準備迎接最終雪狼王！');
+                  ? '🗺️ 已解鎖【第 2 區：北境冰川】！出現熱可可攤與英雄酒館！'
+                  : '🏰 已解鎖【第 3 區：極地要塞】！準備迎接最終雪狼王！');
                 addFloatText(pad.wx, pad.wy - 26, '🚩 新領地解鎖！', '#ffd166');
-              } else if (pad.type === 'kennel') {
-                state.dogUnlocked = true;
-                dog.wx = pad.wx; dog.wy = pad.wy + 20;
-                addFloatText(pad.wx, pad.wy - 26, '🐕 雪橇犬加入冒險！', '#72efdd');
+              } else if (pad.type === 'tavern') {
+                addFloatText(pad.wx, pad.wy - 26, '🍺 英雄酒館開張！', '#ffd166');
+                openTavernModal();
               } else if (pad.type === 'forge') {
                 addFloatText(pad.wx, pad.wy - 26, '⚒️ 鐵匠鋪開啟！', '#ffd166');
                 openForgeModal();
+              } else if (pad.type === 'cocoa') {
+                addFloatText(pad.wx, pad.wy - 26, '☕ 熱可可攤開張！自動供貨', '#ffd166');
               } else {
                 addFloatText(pad.wx, pad.wy - 26, '✨ 建造完成！', '#72efdd');
               }
               saveGame();
             }
           }
-        } else if (pad.built && pad.type === 'forge' && player.forgeCooldown <= 0) {
-          player.forgeCooldown = 3.0;
+        } else if (pad.built && pad.type === 'forge' && player.modalCooldown <= 0) {
+          player.modalCooldown = 3.0;
           openForgeModal();
+        } else if (pad.built && pad.type === 'tavern' && player.modalCooldown <= 0) {
+          player.modalCooldown = 3.0;
+          openTavernModal();
         } else if (pad.built && pad.type === 'wall' && pad.hp < pad.maxHp && state.cash >= 5 && player.payTimer >= 0.2) {
           state.cash -= 5;
           pad.hp = Math.min(pad.maxHp, pad.hp + 90);
@@ -753,29 +1116,243 @@
       }
     });
 
-    // 5. 極地雪橇犬 AI（幫主角撿掉落鈔票並跟隨主角）
+    // 5. 客人上門消費與排隊買單 AI
+    const queueSlots = [
+      { x: 205, y: 15 },
+      { x: 245, y: 45 },
+      { x: 285, y: 75 },
+      { x: 325, y: 105 }
+    ];
+    let qIdx = 0;
+    for (let i = customers.length - 1; i >= 0; i--) {
+      const c = customers[i];
+      // 若有狼衝進店門口附近，客人會受驚加快腳步或逃跑
+      const wolfNear = enemies.some(en => Math.hypot(en.wx - c.wx, en.wy - c.wy) < 95);
+      if (wolfNear && c.state !== 'leaving') {
+        c.state = 'leaving';
+        c.scared = true;
+        addFloatText(c.wx, c.wy - 26, '😱 有野狼快逃！', '#ff4d6d');
+      }
+
+      if (c.state === 'entering' || c.state === 'queue') {
+        let tx, ty;
+        if (c.want === 'warm') {
+          tx = 85; ty = 45;
+        } else {
+          const slot = queueSlots[Math.min(qIdx, queueSlots.length - 1)];
+          qIdx++;
+          tx = slot.x; ty = slot.y;
+        }
+        const dx = tx - c.wx, dy = ty - c.wy, dist = Math.hypot(dx, dy);
+        if (dist > 10) {
+          c.wx += (dx / dist) * 115 * dt;
+          c.wy += (dy / dist) * 115 * dt;
+          const isoD = worldToIso(dx, dy);
+          if (Math.abs(isoD.x) > 1) c.facing = isoD.x >= 0 ? 1 : -1;
+          c.walk += dt * 10;
+        } else {
+          c.walk = 0;
+          c.facing = -1;
+          if (c.want === 'warm') {
+            c.state = 'warming';
+          } else {
+            c.state = 'queue';
+            c.patience -= dt;
+            // 從貨架拿取所需商品
+            if (c.want === 'wood' && state.shelfWood > 0 && c.got < c.qty) {
+              state.shelfWood -= 1;
+              c.got += 1;
+              spawnFlyItem(155, -40, c.wx, c.wy, 'wood');
+            } else if (c.want === 'crystal' && state.shelfCrystal > 0 && c.got < c.qty) {
+              state.shelfCrystal -= 1;
+              c.got += 1;
+              spawnFlyItem(155, -40, c.wx, c.wy, 'crystal');
+            } else if (c.want === 'cocoa' && state.shelfCocoa > 0 && c.got < c.qty) {
+              state.shelfCocoa -= 1;
+              c.got += 1;
+              spawnFlyItem(155, -40, c.wx, c.wy, 'cocoa');
+            }
+
+            if (c.got >= c.qty) {
+              const unitPrice = c.want === 'wood' ? 6 : (c.want === 'crystal' ? 14 : 18);
+              const tipMult = isBlizzard ? 2 : 1; // 暴風雪搶購雙倍小費
+              const totalPay = c.qty * unitPrice * tipMult;
+              state.counterCash += totalPay;
+              spawnFlyItem(c.wx, c.wy, 165, -22, 'cash');
+              playTone(660, 'sine', 0.09, 0.1, 200);
+              addFloatText(c.wx, c.wy - 28, isBlizzard ? `🔥暴風雪搶購 +$${totalPay}` : `💵 買單 +$${totalPay}`, '#ffd166');
+              c.state = 'leaving';
+            } else if (c.patience <= 0) {
+              addFloatText(c.wx, c.wy - 24, '😤 沒貨先走了', '#adb5bd');
+              c.state = 'leaving';
+            }
+          }
+        }
+      } else if (c.state === 'warming') {
+        c.warmTimer -= dt;
+        c.walk = 0;
+        if (c.warmTimer <= 0) {
+          const pay = isBlizzard ? 20 : 10;
+          state.counterCash += pay;
+          spawnFlyItem(c.wx, c.wy, 165, -22, 'cash');
+          playTone(690, 'sine', 0.09, 0.1, 220);
+          addFloatText(c.wx, c.wy - 28, `🔥 暖身小費 +$${pay}`, '#ffd166');
+          c.state = 'leaving';
+        }
+      } else if (c.state === 'leaving') {
+        const dx = 430 - c.wx, dy = 210 - c.wy, dist = Math.hypot(dx, dy);
+        const spd = c.scared ? 210 : 125;
+        c.wx += (dx / (dist || 1)) * spd * dt;
+        c.wy += (dy / (dist || 1)) * spd * dt;
+        c.facing = 1;
+        c.walk += dt * 11;
+        if (c.wx > 415) customers.splice(i, 1);
+      }
+    }
+
+    // 6. 四大強力夥伴 AI 運作
     if (state.dogUnlocked) {
-      let targetDrop = null, bestD = 320;
+      let goalX = player.wx - player.facing * 42;
+      let goalY = player.wy + 18;
+      let targetDrop = null, bestD = 360;
       drops.forEach(dr => {
         const d = Math.hypot(dr.wx - dog.wx, dr.wy - dog.wy);
         if (d < bestD) { bestD = d; targetDrop = dr; }
       });
-      const goalX = targetDrop ? targetDrop.wx : player.wx - player.facing * 42;
-      const goalY = targetDrop ? targetDrop.wy : player.wy + 18;
-      const dx = goalX - dog.wx, dy = goalY - dog.wy;
-      const dist = Math.hypot(dx, dy);
+      if (state.counterCash > 0) {
+        goalX = 165; goalY = -20;
+      } else if (targetDrop) {
+        goalX = targetDrop.wx; goalY = targetDrop.wy;
+      }
+      const dx = goalX - dog.wx, dy = goalY - dog.wy, dist = Math.hypot(dx, dy);
       if (dist > 14) {
-        dog.wx += (dx / dist) * 235 * dt;
-        dog.wy += (dy / dist) * 235 * dt;
+        dog.wx += (dx / dist) * 255 * dt; dog.wy += (dy / dist) * 255 * dt;
         const isoD = worldToIso(dx, dy);
         if (Math.abs(isoD.x) > 1) dog.facing = isoD.x >= 0 ? 1 : -1;
         dog.walk += dt * 15;
       } else {
         dog.walk = 0;
+        if (state.counterCash > 0 && Math.hypot(dog.wx - 165, dog.wy + 20) < 28) {
+          const took = state.counterCash;
+          state.cash += took;
+          state.counterCash = 0;
+          playTone(780, 'sine', 0.1, 0.1, 240);
+          addFloatText(dog.wx, dog.wy - 26, `🐕 幫收 +$${took}`, '#52b788');
+        }
       }
     }
 
-    // 6. 防禦塔射擊
+    if (state.porterUnlocked) {
+      if (porter.carry < 5 && state.shelfWood < state.shelfWoodMax) {
+        // 去砍最近的普通雪松
+        let tTree = null, bD = 9999;
+        trees.forEach(t => {
+          if (t.zone <= state.zone && t.kind === 'normal' && t.hp > 0) {
+            const d = Math.hypot(t.wx - porter.wx, t.wy - porter.wy);
+            if (d < bD) { bD = d; tTree = t; }
+          }
+        });
+        if (tTree) {
+          const dx = tTree.wx - porter.wx, dy = tTree.wy - porter.wy, dist = Math.hypot(dx, dy);
+          if (dist > 36) {
+            porter.wx += (dx / dist) * 165 * dt; porter.wy += (dy / dist) * 165 * dt;
+            const isoD = worldToIso(dx, dy);
+            if (Math.abs(isoD.x) > 1) porter.facing = isoD.x >= 0 ? 1 : -1;
+            porter.walk += dt * 11;
+          } else {
+            porter.walk = 0;
+            porter.swing += dt * 3.0;
+            if (porter.swing >= 1) {
+              porter.swing = 0;
+              tTree.hp -= 1; tTree.shake = 0.8;
+              porter.carry += 1;
+              spawnFlyItem(tTree.wx, tTree.wy, porter.wx, porter.wy, 'wood');
+              if (tTree.hp <= 0) tTree.respawn = 8.5;
+            }
+          }
+        }
+      } else if (porter.carry > 0) {
+        // 搬回貨架補貨
+        const dx = 145 - porter.wx, dy = -20 - porter.wy, dist = Math.hypot(dx, dy);
+        if (dist > 28) {
+          porter.wx += (dx / dist) * 175 * dt; porter.wy += (dy / dist) * 175 * dt;
+          const isoD = worldToIso(dx, dy);
+          if (Math.abs(isoD.x) > 1) porter.facing = isoD.x >= 0 ? 1 : -1;
+          porter.walk += dt * 11;
+        } else {
+          porter.walk = 0;
+          const put = Math.min(porter.carry, state.shelfWoodMax - state.shelfWood);
+          if (put > 0) {
+            state.shelfWood += put;
+            porter.carry -= put;
+            spawnFlyItem(porter.wx, porter.wy, 155, -40, 'wood');
+            addFloatText(porter.wx, porter.wy - 26, `🧑‍🍳 補貨 +${put}🪵`, '#ffd166');
+          }
+        }
+      }
+    }
+
+    if (state.rangerUnlocked) {
+      const gx = player.wx + player.facing * 36;
+      const gy = player.wy - 16;
+      const dx = gx - ranger.wx, dy = gy - ranger.wy, dist = Math.hypot(dx, dy);
+      if (dist > 16) {
+        ranger.wx += (dx / dist) * 235 * dt; ranger.wy += (dy / dist) * 235 * dt;
+        const isoD = worldToIso(dx, dy);
+        if (Math.abs(isoD.x) > 1) ranger.facing = isoD.x >= 0 ? 1 : -1;
+        ranger.walk += dt * 12;
+      } else { ranger.walk = 0; }
+
+      ranger.cd -= dt;
+      if (ranger.cd <= 0) {
+        let target = null, bestD = 270;
+        enemies.forEach(en => {
+          const d = Math.hypot(en.wx - ranger.wx, en.wy - ranger.wy);
+          if (d < bestD) { bestD = d; target = en; }
+        });
+        if (target) {
+          ranger.cd = 0.52;
+          const isoT = worldToIso(target.wx - ranger.wx, target.wy - ranger.wy);
+          ranger.facing = isoT.x >= 0 ? 1 : -1;
+          bullets.push({
+            kind: 'frost_arrow', wx: ranger.wx, wy: ranger.wy,
+            tx: target.wx, ty: target.wy, target,
+            speed: 460, dmg: 26 + state.turretDmgLv * 8, splash: 0, slow: 2.2
+          });
+          playTone(740, 'sine', 0.06, 0.06, -150);
+        }
+      }
+    }
+
+    if (state.pyroUnlocked) {
+      if (pyro.flameAnim > 0) pyro.flameAnim = Math.max(0, pyro.flameAnim - dt);
+      pyro.cd -= dt;
+      let target = null, bestD = 185;
+      enemies.forEach(en => {
+        const d = Math.hypot(en.wx - pyro.wx, en.wy - pyro.wy);
+        if (d < bestD) { bestD = d; target = en; }
+      });
+      if (target) {
+        const isoT = worldToIso(target.wx - pyro.wx, target.wy - pyro.wy);
+        pyro.facing = isoT.x >= 0 ? 1 : -1;
+        if (pyro.cd <= 0) {
+          pyro.cd = 0.65;
+          pyro.flameAnim = 0.35;
+          playTone(175, 'sawtooth', 0.14, 0.08, -70);
+          spawnParticles(target.wx, target.wy, '#ff5400', 10, 65);
+          enemies.forEach(en => {
+            if (Math.hypot(en.wx - target.wx, en.wy - target.wy) <= 75) {
+              const fdmg = 32 + state.turretDmgLv * 10;
+              en.hp -= fdmg;
+              en.hitFlash = 0.15;
+              addFloatText(en.wx, en.wy - 18, `🔥-${fdmg}`, '#ff9f1c');
+            }
+          });
+        }
+      }
+    }
+
+    // 7. 防禦塔射擊
     const dmgMult = 1 + (state.turretDmgLv - 1) * 0.3;
     state.pads.forEach(pad => {
       if (!pad.built || (pad.type !== 'arrow' && pad.type !== 'cannon')) return;
@@ -794,13 +1371,13 @@
           tx: target.wx, ty: target.wy, target,
           speed: pad.type === 'arrow' ? 430 : 310,
           dmg: Math.round(baseDmg * dmgMult),
-          splash: pad.type === 'cannon' ? 72 : 0
+          splash: pad.type === 'cannon' ? 72 : 0,
+          slow: 0
         });
         playTone(pad.type === 'arrow' ? 620 : 140, pad.type === 'arrow' ? 'sine' : 'sawtooth', 0.08, 0.07, -120);
       }
     });
 
-    // 子彈命中
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
       if (b.target && b.target.hp > 0) { b.tx = b.target.wx; b.ty = b.target.wy; }
@@ -817,8 +1394,9 @@
           });
         } else if (b.target && b.target.hp > 0) {
           b.target.hp -= b.dmg; b.target.hitFlash = 0.16;
-          spawnParticles(b.tx, b.ty, '#72efdd', 6, 50);
-          addFloatText(b.target.wx, b.target.wy - 18, `-${b.dmg}`, '#fff');
+          if (b.slow > 0) b.target.slowTimer = b.slow;
+          spawnParticles(b.tx, b.ty, b.kind === 'frost_arrow' ? '#90e0ef' : '#72efdd', 6, 50);
+          addFloatText(b.target.wx, b.target.wy - 18, b.kind === 'frost_arrow' ? `❄️-${b.dmg}` : `-${b.dmg}`, b.kind === 'frost_arrow' ? '#90e0ef' : '#fff');
         }
         bullets.splice(i, 1);
       } else {
@@ -827,11 +1405,12 @@
       }
     }
 
-    // 7. 敵人移動、撞牆與掉落鈔票
+    // 8. 敵人移動、撞牆與掉落鈔票
     const activeWalls = state.pads.filter(p => p.type === 'wall' && p.built && p.hp > 0);
     for (let i = enemies.length - 1; i >= 0; i--) {
       const en = enemies[i];
       if (en.hitFlash > 0) en.hitFlash -= dt;
+      if (en.slowTimer > 0) en.slowTimer -= dt;
       if (en.hp <= 0) {
         const dropCount = en.type === 'boss' ? 8 : (en.type === 'alpha' ? 4 : 2);
         for (let c = 0; c < dropCount; c++) {
@@ -846,7 +1425,7 @@
         if (en.type === 'boss' && !state.victoryShown) {
           state.victoryShown = true;
           document.getElementById('end-title').textContent = '🏆 恭喜擊退極地巨狼王！';
-          document.getElementById('end-stats').textContent = '你已成功建立極地商業防線並擊敗最終巨狼王！你可以選擇繼續無盡遠征或重新挑戰。';
+          document.getElementById('end-stats').textContent = '你已打造極地商業帝國並擊敗最終巨狼王！你可以選擇繼續無盡營業或重新挑戰。';
           document.getElementById('btn-continue').style.display = 'inline-block';
           document.getElementById('end-modal').style.display = 'flex';
         }
@@ -873,10 +1452,11 @@
         continue;
       }
 
+      const spd = en.slowTimer > 0 ? en.speed * 0.55 : en.speed;
       const dist = Math.hypot(en.wx, en.wy);
       if (dist > 68) {
-        en.wx -= (en.wx / dist) * en.speed * dt;
-        en.wy -= (en.wy / dist) * en.speed * dt;
+        en.wx -= (en.wx / dist) * spd * dt;
+        en.wy -= (en.wy / dist) * spd * dt;
         en.walk += dt * 10;
       } else {
         en.atkCd -= dt;
@@ -895,7 +1475,6 @@
       }
     }
 
-    // 8. 磁吸撿拾掉落鈔票（主角或雪橇犬靠近都可撿）
     for (let i = drops.length - 1; i >= 0; i--) {
       const c = drops[i];
       c.bob += dt * 5;
@@ -903,9 +1482,9 @@
       const dd = state.dogUnlocked ? Math.hypot(dog.wx - c.wx, dog.wy - c.wy) : 9999;
       const collector = dd < dp ? dog : player;
       const dist = Math.min(dp, dd);
-      if (dist < 130) {
-        c.wx += ((collector.wx - c.wx) / (dist || 1)) * 320 * dt;
-        c.wy += ((collector.wy - c.wy) / (dist || 1)) * 320 * dt;
+      if (dist < 135) {
+        c.wx += ((collector.wx - c.wx) / (dist || 1)) * 330 * dt;
+        c.wy += ((collector.wy - c.wy) / (dist || 1)) * 330 * dt;
       }
       if (dist < 26) {
         state.cash += c.val;
@@ -926,7 +1505,6 @@
       if (f.life <= 0) floatTexts.splice(i, 1);
     }
 
-    // 更新 HUD 與動態任務引導
     document.getElementById('hud-wood').textContent = totalWood;
     document.getElementById('hud-cap').textContent = state.maxCarry;
     document.getElementById('hud-cash').textContent = state.cash;
@@ -936,16 +1514,19 @@
 
     const questEl = document.getElementById('quest-bar');
     if (state.temp < -22) {
-      questEl.textContent = '🔥 緊急：氣溫過低！快砍雪松靠近中央大熔爐加柴升溫！';
-    } else if (totalWood >= state.maxCarry) {
-      questEl.textContent = '💵 背包已滿！快走到右側【極地木材交易所】賣出換鈔票！';
+      questEl.textContent = '🔥 緊急：氣溫過低！靠近中央熔爐加柴升溫';
+    } else if (state.counterCash >= 25) {
+      questEl.textContent = `💵 收銀台累積 $${state.counterCash}，走過去一鍵收錢！`;
+    } else if (state.shelfWood <= 2 && customers.length > 0) {
+      questEl.textContent = '🪵 貨架缺貨！砍雪松送到右側貨架補貨';
     } else if (state.zone === 1) {
-      questEl.textContent = '📍 第 1 區目標：賣木賺鈔票 → 蓋箭塔與圍牆 → 存夠 $65 解鎖北境冰川！';
+      questEl.textContent = '📍 目標：補貨賣木收錢 → 蓋箭塔護店 → $75 解鎖北境';
     } else if (state.zone === 2) {
-      questEl.textContent = '📍 第 2 區目標：砍高價藍晶松 → 蓋鐵匠鋪升級戰斧 → 存 $140 解鎖極地要塞！';
+      questEl.textContent = '📍 目標：蓋【☕熱可可攤】與【🍺英雄酒館】招募幫手';
     } else {
-      questEl.textContent = '👑 最終決戰：強化極地要塞重炮陣地，迎戰極地巨狼王！';
+      questEl.textContent = '👑 最終決戰：施放旋風斬與火雨擊潰巨狼王！';
     }
+    syncHudLayout();
   }
 
   function drawSpriteGrounded(img, x, y, targetH, flipX = false, scaleX = 1, scaleY = 1, rot = 0) {
@@ -971,7 +1552,6 @@
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // 絲滑鏡頭跟隨主角（100% 貼合主角位置，探索北境與要塞無死角）
     const pIso = worldToIso(player.wx, player.wy);
     const sx = (Math.random() - 0.5) * screenShake;
     const sy = (Math.random() - 0.5) * screenShake;
@@ -981,20 +1561,24 @@
     ctx.save();
     ctx.translate(camX, camY);
 
-    // 雪丘與營地廣場
     snowDrifts.forEach(sd => {
       const p = worldToIso(sd.wx, sd.wy);
       ctx.fillStyle = `rgba(255, 255, 255, ${sd.a * 2.5})`;
       ctx.beginPath(); ctx.ellipse(p.x, p.y, sd.rx, sd.ry, 0, 0, Math.PI * 2); ctx.fill();
     });
 
-    // 中央營地石磚廣場
+    // 客人上門的雪地小徑
+    const pathA = worldToIso(195, 10), pathB = worldToIso(410, 175);
+    ctx.strokeStyle = 'rgba(130, 155, 185, 0.35)';
+    ctx.lineWidth = 28;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(pathA.x, pathA.y); ctx.lineTo(pathB.x, pathB.y); ctx.stroke();
+
     ctx.fillStyle = 'rgba(78, 96, 120, 0.28)';
     ctx.beginPath(); ctx.ellipse(0, 4, 155, 88, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
     ctx.lineWidth = 2; ctx.stroke();
 
-    // 北境冰川礦區地面冰晶光暈（解鎖第2區後顯現）
     if (state.zone >= 2) {
       const z2 = worldToIso(-50, -320);
       ctx.fillStyle = 'rgba(114, 239, 221, 0.14)';
@@ -1006,7 +1590,6 @@
       ctx.beginPath(); ctx.ellipse(z3.x, z3.y, 250, 130, 0, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 熔爐暖光
     const tempNorm = Math.max(0.35, Math.min(1.15, (state.temp + 50) / 55));
     const pulse = (1 + Math.sin(performance.now() * 0.005) * 0.04) * tempNorm;
     const warmGrad = ctx.createRadialGradient(0, 0, 18, 0, 0, 205 * pulse);
@@ -1016,23 +1599,35 @@
     ctx.fillStyle = warmGrad;
     ctx.beginPath(); ctx.ellipse(0, 0, 220 * pulse, 126 * pulse, 0, 0, Math.PI * 2); ctx.fill();
 
-    // 方形建造地基（還原《寒霜啟示錄》廣告裡的白框發光地基＋剩餘美金金額）
+    if (player.spinAnim > 0) {
+      ctx.save();
+      ctx.translate(pIso.x, pIso.y - 12);
+      const prog = 1 - player.spinAnim / 0.55;
+      ctx.strokeStyle = `rgba(255, 209, 102, ${1 - prog})`;
+      ctx.lineWidth = 6 * (1 - prog * 0.6);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 130 * (0.4 + prog * 0.7), 74 * (0.4 + prog * 0.7), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     state.pads.forEach(pad => {
       if (pad.zone > state.zone) return;
       const pos = worldToIso(pad.wx, pad.wy);
-      const active = Math.hypot(player.wx - pad.wx, player.wy - pad.wy) < 52;
+      const active = Math.hypot(player.wx - pad.wx, player.wy - pad.wy) < 62;
       ctx.save();
       ctx.translate(pos.x, pos.y);
 
       if (pad.id === 'market') {
-        // 交易所專屬綠色賣木光圈
-        ctx.beginPath(); ctx.ellipse(0, 6, 56, 32, 0, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.ellipse(0, 6, 62, 35, 0, 0, Math.PI * 2);
         ctx.fillStyle = active ? 'rgba(82, 183, 136, 0.45)' : 'rgba(82, 183, 136, 0.24)';
         ctx.fill();
         ctx.lineWidth = 3; ctx.strokeStyle = '#52b788'; ctx.stroke();
-        drawPillLabel(0, 44, '💵 站上賣木換鈔票', 'rgba(11,38,28,0.92)', '#95d5b2');
+        const shelfTag = state.counterCash > 0
+          ? `💵 收銀台 $${state.counterCash} · 🪵貨架 ${state.shelfWood}/${state.shelfWoodMax}`
+          : `🪵貨架 ${state.shelfWood}/${state.shelfWoodMax}${state.zone >= 2 ? ` · 💎${state.shelfCrystal}` : ''}`;
+        drawPillLabel(0, 46, shelfTag, 'rgba(11,38,28,0.94)', '#95d5b2');
       } else {
-        // 等角菱形/方形建造地基框
         const rw = pad.type === 'wall' ? 38 : 48;
         const rh = pad.type === 'wall' ? 22 : 28;
         ctx.beginPath();
@@ -1047,7 +1642,7 @@
 
         const labels = {
           arrow: '🏹 極地箭塔', cannon: '💣 重型迫擊炮',
-          forge: '⚒️ 軍備鐵匠鋪', kennel: '🐕 雪橇犬舍',
+          forge: '⚒️ 軍備鐵匠鋪', tavern: '🍺 英雄酒館', cocoa: '☕ 極地熱可可攤',
           wall: '🛡️ 木柵欄圍牆', gate: pad.targetZone === 2 ? '🚩 解鎖北境冰川' : '👑 解鎖極地要塞'
         };
         if (!pad.built) {
@@ -1056,6 +1651,10 @@
           drawPillLabel(0, 34, `💵 $${rem}`, 'rgba(15,48,32,0.92)', '#95d5b2');
         } else if (pad.type === 'forge') {
           drawPillLabel(0, 38, '⚒️ 站上升級裝備', 'rgba(11,25,46,0.9)', '#ffd166');
+        } else if (pad.type === 'tavern') {
+          drawPillLabel(0, 38, '🍺 招募店員與夥伴', 'rgba(11,25,46,0.9)', '#ffd166');
+        } else if (pad.type === 'cocoa') {
+          drawPillLabel(0, 38, `☕ 自動熱飲 (${state.shelfCocoa}/${state.shelfCocoaMax})`, 'rgba(11,25,46,0.9)', '#f4a261');
         } else if (pad.type === 'wall' && pad.hp < pad.maxHp) {
           drawPillLabel(0, 32, '🔧 修牆 ($5)', 'rgba(11,25,46,0.9)', '#a8e6cf');
         } else if ((pad.type === 'arrow' || pad.type === 'cannon') && pad.lv < 5) {
@@ -1066,7 +1665,6 @@
       ctx.restore();
     });
 
-    // 深度排序渲染
     const renderList = [];
     renderList.push({ sortY: 0, draw: () => drawFurnace() });
     trees.forEach(t => {
@@ -1079,14 +1677,30 @@
       const pos = worldToIso(pad.wx, pad.wy);
       renderList.push({ sortY: pos.y, draw: () => pad.type === 'wall' ? drawWall(pad, pos) : drawBuilding(pad, pos) });
     });
-    renderList.push({
-      sortY: pIso.y,
-      draw: () => drawHero(pIso.x, pIso.y)
+    renderList.push({ sortY: pIso.y, draw: () => drawHero(pIso.x, pIso.y) });
+
+    customers.forEach(c => {
+      const pos = worldToIso(c.wx, c.wy);
+      renderList.push({ sortY: pos.y, draw: () => drawCustomer(c, pos) });
     });
+
     if (state.dogUnlocked) {
       const dPos = worldToIso(dog.wx, dog.wy);
       renderList.push({ sortY: dPos.y, draw: () => drawSledDog(dPos.x, dPos.y) });
     }
+    if (state.porterUnlocked) {
+      const poPos = worldToIso(porter.wx, porter.wy);
+      renderList.push({ sortY: poPos.y, draw: () => drawPorter(poPos.x, poPos.y) });
+    }
+    if (state.rangerUnlocked) {
+      const rPos = worldToIso(ranger.wx, ranger.wy);
+      renderList.push({ sortY: rPos.y, draw: () => drawRanger(rPos.x, rPos.y) });
+    }
+    if (state.pyroUnlocked) {
+      const pyPos = worldToIso(pyro.wx, pyro.wy);
+      renderList.push({ sortY: pyPos.y, draw: () => drawPyro(pyPos.x, pyPos.y) });
+    }
+
     enemies.forEach(en => {
       const pos = worldToIso(en.wx, en.wy);
       renderList.push({ sortY: pos.y, draw: () => drawEnemy(en, pos) });
@@ -1099,7 +1713,21 @@
     renderList.sort((a, b) => a.sortY - b.sortY);
     renderList.forEach(item => item.draw());
 
-    // 飛行資源（木柴飛進交易所、綠鈔票飛進地基！）
+    meteors.forEach(m => {
+      const pos = worldToIso(m.tx, m.ty);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 84, 0, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(pos.x, pos.y, 44, 24, 0, 0, Math.PI * 2); ctx.stroke();
+      const my = pos.y - m.z;
+      ctx.fillStyle = '#ff9f1c';
+      ctx.shadowColor = '#ff4800'; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.arc(pos.x, my, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff3b0';
+      ctx.beginPath(); ctx.arc(pos.x, my, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+
     flyItems.forEach(fi => {
       const s = worldToIso(fi.sx, fi.sy), e = worldToIso(fi.tx, fi.ty);
       const x = s.x + (e.x - s.x) * fi.t;
@@ -1112,6 +1740,8 @@
         ctx.fillStyle = '#1b4332'; ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill();
       } else if (fi.kind === 'crystal') {
         ctx.fillStyle = '#48cae4'; ctx.fillRect(-7, -3, 14, 6);
+      } else if (fi.kind === 'cocoa') {
+        ctx.fillStyle = '#bc6c25'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
       } else {
         ctx.fillStyle = '#a46b39'; ctx.fillRect(-7, -3, 14, 6);
       }
@@ -1127,10 +1757,10 @@
       const pos = worldToIso(b.wx, b.wy);
       ctx.save();
       ctx.translate(pos.x, pos.y - 26);
-      ctx.fillStyle = b.kind === 'arrow' ? '#00f5d4' : '#ff9f1c';
-      ctx.shadowColor = b.kind === 'arrow' ? '#00b4d8' : '#ff4800';
+      ctx.fillStyle = b.kind === 'frost_arrow' ? '#90e0ef' : (b.kind === 'arrow' ? '#00f5d4' : '#ff9f1c');
+      ctx.shadowColor = b.kind === 'cannon' ? '#ff4800' : '#00b4d8';
       ctx.shadowBlur = 12;
-      ctx.beginPath(); ctx.arc(0, 0, b.kind === 'arrow' ? 4.2 : 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, b.kind === 'cannon' ? 7.5 : 4.2, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     });
 
@@ -1156,7 +1786,6 @@
 
     ctx.restore();
 
-    // 暴風雪粒子
     snowflakes.forEach(s => {
       ctx.fillStyle = `rgba(255, 255, 255, ${isBlizz ? Math.min(0.95, s.alpha + 0.25) : s.alpha})`;
       if (isBlizz) {
@@ -1168,7 +1797,6 @@
       }
     });
 
-    // 動態搖桿視覺
     if (joy.active) {
       ctx.save();
       ctx.beginPath(); ctx.arc(joy.sx, joy.sy, 42, 0, Math.PI * 2);
@@ -1233,10 +1861,33 @@
     ctx.fillStyle = 'rgba(15, 30, 55, 0.36)';
     ctx.beginPath(); ctx.ellipse(0, 6, 44, 24, 0, 0, Math.PI * 2); ctx.fill();
     const bounce = 1 + pad.recoil * 0.14;
-    const key = pad.type === 'kennel' ? 'hut' : pad.type;
+    const key = (pad.type === 'tavern' || pad.type === 'cocoa') ? 'hut' : pad.type;
     if (sprites[key]) {
-      const h = pad.type === 'market' ? 124 : (pad.type === 'forge' ? 126 : (pad.type === 'kennel' ? 105 : 108));
+      if (pad.type === 'cocoa') ctx.filter = 'hue-rotate(-140deg) saturate(1.3)';
+      const h = pad.type === 'market' ? 124 : (pad.type === 'forge' ? 126 : 110);
       drawSpriteGrounded(sprites[key], 0, 14, h, false, bounce, 2 - bounce);
+      ctx.filter = 'none';
+    }
+
+    // 商店貨架與收銀台視覺堆疊（看得見木頭與成疊鈔票）
+    if (pad.id === 'market') {
+      const visShelf = Math.min(state.shelfWood, 8);
+      for (let i = 0; i < visShelf; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#b07d4f' : '#8d5524';
+        ctx.fillRect(-38, -8 - i * 4.5, 18, 4);
+      }
+      const visCrys = Math.min(state.shelfCrystal, 6);
+      for (let i = 0; i < visCrys; i++) {
+        ctx.fillStyle = '#48cae4';
+        ctx.fillRect(-18, -8 - i * 4.5, 16, 4);
+      }
+      const visCash = Math.min(Math.floor(state.counterCash / 6), 10);
+      for (let i = 0; i < visCash; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#52b788' : '#40916c';
+        ctx.fillRect(22, 6 - i * 4.2, 20, 4);
+        ctx.fillStyle = '#d8f3dc';
+        ctx.fillRect(29, 6 - i * 4.2, 6, 4);
+      }
     }
     ctx.restore();
   }
@@ -1269,7 +1920,38 @@
     ctx.restore();
   }
 
-  // 主角繪製：背上可同時視覺堆疊「原木」與「一疊疊綠色鈔票」！
+  function drawCustomer(c, pos) {
+    ctx.save();
+    const bob = Math.abs(Math.sin(c.walk)) * 3.5;
+    ctx.translate(pos.x, pos.y);
+    ctx.fillStyle = 'rgba(15, 30, 55, 0.3)';
+    ctx.beginPath(); ctx.ellipse(0, 3, 15, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.save();
+    ctx.translate(0, -bob);
+    ctx.scale(c.facing, 1);
+    // 厚毛大衣
+    ctx.fillStyle = c.style.coat;
+    ctx.beginPath(); ctx.roundRect(-9, -24, 18, 20, 6); ctx.fill();
+    // 頭與毛帽
+    ctx.fillStyle = '#ffcdb2'; ctx.beginPath(); ctx.arc(1, -30, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = c.style.hat; ctx.beginPath(); ctx.arc(0, -32, 8.2, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-4, -39, 3, 0, Math.PI * 2); ctx.fill();
+    // 圍巾
+    ctx.fillStyle = c.style.scarf; ctx.fillRect(-7, -23, 15, 4.5);
+    ctx.restore();
+
+    // 頭頂需求對話氣泡
+    if (c.state === 'entering' || c.state === 'queue' || c.state === 'warming') {
+      const rem = c.qty - c.got;
+      const bubble = c.want === 'warm'
+        ? '🔥 烤火取暖'
+        : (c.want === 'wood' ? `🪵×${rem}` : (c.want === 'crystal' ? `💎×${rem}` : `☕×${rem}`));
+      drawPillLabel(0, -52 - bob, bubble, 'rgba(255, 255, 255, 0.95)', '#0b192e');
+    }
+    ctx.restore();
+  }
+
   function drawHero(x, y) {
     ctx.save();
     const bob = Math.abs(Math.sin(player.walkCycle)) * 4;
@@ -1280,7 +1962,6 @@
     const lx = -player.facing * 16;
     let stackY = -24 - bob;
 
-    // 先畫原木堆疊
     const visNormal = Math.min(state.wood, 6);
     for (let i = 0; i < visNormal; i++) {
       ctx.fillStyle = i % 2 === 0 ? '#b07d4f' : '#8d5524';
@@ -1289,7 +1970,6 @@
       ctx.beginPath(); ctx.arc(lx + (player.facing > 0 ? -8 : 8), stackY + 2.1, 2.1, 0, Math.PI * 2); ctx.fill();
       stackY -= 4.5;
     }
-    // 藍晶冰木
     const visCrystal = Math.min(state.crystalWood, 5);
     for (let i = 0; i < visCrystal; i++) {
       ctx.fillStyle = '#48cae4';
@@ -1298,18 +1978,18 @@
       ctx.beginPath(); ctx.arc(lx + (player.facing > 0 ? -8 : 8), stackY + 2.1, 2.1, 0, Math.PI * 2); ctx.fill();
       stackY -= 4.5;
     }
-    // 再畫一疊疊綠色鈔票（每 $10 疊高一層，最多 12 疊超醒目！）
     const visCashStacks = Math.min(Math.floor(state.cash / 5), 12);
     for (let i = 0; i < visCashStacks; i++) {
       ctx.fillStyle = i % 2 === 0 ? '#52b788' : '#40916c';
       ctx.fillRect(lx - 9, stackY, 18, 4.2);
       ctx.fillStyle = '#d8f3dc';
-      ctx.fillRect(lx - 3, stackY, 6, 4.2); // 鈔票束腰封條
+      ctx.fillRect(lx - 3, stackY, 6, 4.2);
       stackY -= 4.5;
     }
 
     if (sprites.hero) {
-      const rot = player.swingTimer > 0 ? -player.facing * Math.sin(player.swingTimer * Math.PI) * 0.24 : Math.sin(player.walkCycle) * 0.05;
+      const spinRot = player.spinAnim > 0 ? player.spinAnim * 24 : 0;
+      const rot = spinRot || (player.swingTimer > 0 ? -player.facing * Math.sin(player.swingTimer * Math.PI) * 0.24 : Math.sin(player.walkCycle) * 0.05);
       if (state.axeLv >= 3) ctx.filter = 'sepia(0.25) saturate(1.4) brightness(1.06)';
       drawSpriteGrounded(sprites.hero, 0, 4 - bob, 78, player.facing > 0, 1, 1, rot);
       ctx.filter = 'none';
@@ -1317,34 +1997,82 @@
     ctx.restore();
   }
 
-  // 可愛極地雪橇犬繪製（完全不同造型，絕不混淆）
   function drawSledDog(x, y) {
     ctx.save();
     const bob = Math.abs(Math.sin(dog.walk)) * 3;
     ctx.translate(x, y - bob);
     ctx.scale(dog.facing, 1);
-
     ctx.fillStyle = 'rgba(15, 30, 55, 0.28)';
     ctx.beginPath(); ctx.ellipse(0, 2 + bob, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
-
-    // 蓬鬆尾巴
-    ctx.fillStyle = '#e2ece9';
-    ctx.beginPath(); ctx.arc(-13, -12, 5.5, 0, Math.PI * 2); ctx.fill();
-    // 身體
-    ctx.fillStyle = '#f8f9fa';
-    ctx.beginPath(); ctx.roundRect(-12, -14, 22, 11, 5); ctx.fill();
-    // 頭部與尖耳
+    ctx.fillStyle = '#e2ece9'; ctx.beginPath(); ctx.arc(-13, -12, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f8f9fa'; ctx.beginPath(); ctx.roundRect(-12, -14, 22, 11, 5); ctx.fill();
     ctx.beginPath(); ctx.arc(10, -16, 7.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#6c757d';
-    ctx.beginPath(); ctx.moveTo(7, -21); ctx.lineTo(10, -28); ctx.lineTo(13, -21); ctx.closePath(); ctx.fill();
-    // 紅圍巾
-    ctx.fillStyle = '#e63946';
-    ctx.fillRect(3, -14, 7, 6);
-    // 眼睛與黑鼻頭
-    ctx.fillStyle = '#1d3557';
-    ctx.beginPath(); ctx.arc(13, -17, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6c757d'; ctx.beginPath(); ctx.moveTo(7, -21); ctx.lineTo(10, -28); ctx.lineTo(13, -21); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e63946'; ctx.fillRect(3, -14, 7, 6);
+    ctx.fillStyle = '#1d3557'; ctx.beginPath(); ctx.arc(13, -17, 1.5, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(17, -15, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
 
+  function drawPorter(x, y) {
+    ctx.save();
+    const bob = Math.abs(Math.sin(porter.walk)) * 3;
+    ctx.translate(x, y - bob);
+    ctx.fillStyle = 'rgba(15, 30, 55, 0.28)';
+    ctx.beginPath(); ctx.ellipse(0, 2 + bob, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < porter.carry; i++) {
+      ctx.fillStyle = '#b07d4f';
+      ctx.fillRect(-14, -20 - i * 4, 14, 3.8);
+    }
+    ctx.scale(porter.facing, 1);
+    ctx.fillStyle = '#f77f00';
+    ctx.beginPath(); ctx.roundRect(-8, -22, 16, 18, 5); ctx.fill();
+    ctx.fillStyle = '#ffcdb2'; ctx.beginPath(); ctx.arc(1, -28, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fcbf49'; ctx.beginPath(); ctx.arc(0, -30, 7.5, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRanger(x, y) {
+    ctx.save();
+    const bob = Math.abs(Math.sin(ranger.walk)) * 3.5;
+    ctx.translate(x, y - bob);
+    ctx.fillStyle = 'rgba(15, 30, 55, 0.28)';
+    ctx.beginPath(); ctx.ellipse(0, 2 + bob, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.scale(ranger.facing, 1);
+    ctx.fillStyle = '#0077b6';
+    ctx.beginPath(); ctx.moveTo(-4, -24); ctx.lineTo(-15, -3); ctx.lineTo(4, -3); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#00b4d8';
+    ctx.beginPath(); ctx.roundRect(-8, -22, 16, 18, 5); ctx.fill();
+    ctx.fillStyle = '#ffcdb2'; ctx.beginPath(); ctx.arc(1, -28, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#023e8a'; ctx.beginPath(); ctx.arc(0, -29, 7.6, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
+    ctx.strokeStyle = '#90e0ef'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(8, -16, 11, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPyro(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(15, 30, 55, 0.32)';
+    ctx.beginPath(); ctx.ellipse(0, 3, 17, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.scale(pyro.facing, 1);
+    ctx.fillStyle = '#e63946';
+    ctx.beginPath(); ctx.roundRect(-14, -27, 9, 17, 4); ctx.fill();
+    ctx.fillStyle = '#6c757d';
+    ctx.beginPath(); ctx.roundRect(-10, -24, 20, 20, 6); ctx.fill();
+    ctx.fillStyle = '#bc6c25'; ctx.beginPath(); ctx.arc(0, -30, 8.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(2, -32, 7, 4);
+    ctx.fillStyle = '#2b2d42'; ctx.fillRect(6, -16, 16, 6);
+    if (pyro.flameAnim > 0) {
+      const fGrad = ctx.createLinearGradient(22, -13, 85, -13);
+      fGrad.addColorStop(0, 'rgba(255, 243, 176, 0.95)');
+      fGrad.addColorStop(0.5, 'rgba(255, 110, 0, 0.75)');
+      fGrad.addColorStop(1, 'rgba(208, 0, 0, 0)');
+      ctx.fillStyle = fGrad;
+      ctx.beginPath();
+      ctx.moveTo(22, -15); ctx.lineTo(86, -34); ctx.lineTo(86, 8); ctx.lineTo(22, -11);
+      ctx.closePath(); ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -1366,6 +2094,7 @@
       if (en.hitFlash > 0) ctx.filter = 'brightness(2.2)';
       else if (isBoss) ctx.filter = 'hue-rotate(-55deg) saturate(1.8) contrast(1.25)';
       else if (isAlpha) ctx.filter = 'hue-rotate(-25deg) saturate(1.4)';
+      else if (en.slowTimer > 0) ctx.filter = 'hue-rotate(150deg) saturate(1.3)';
       drawSpriteGrounded(sprites.wolf, 0, 6 - bob, 72 * sc, faceLeft, 1, 1, Math.sin(en.walk) * 0.06);
       ctx.filter = 'none';
     }
